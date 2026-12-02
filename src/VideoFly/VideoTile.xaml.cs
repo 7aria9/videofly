@@ -177,6 +177,7 @@ public partial class VideoTile : UserControl
         _autoSizePending = settings.AutoResizeWindowToVideo;
 
         InitSeekDrag();
+        InitMarkers();
         InitPlaylist(paths);
     }
 
@@ -281,6 +282,8 @@ public partial class VideoTile : UserControl
 
     private void OnEndReached()
     {
+        // Boucle entre les marqueurs dont le second est tout au bout du fichier.
+        if (TryLoopAtEnd()) return;
         // Playlist : on enchaîne sur l'élément suivant.
         if (PlayNext()) return;
         // Fin de la vidéo (ou de la playlist) : on recommence au début si la relecture est activée.
@@ -515,6 +518,7 @@ public partial class VideoTile : UserControl
         _repeat = repeat;
         RepeatButton.Foreground = (Brush)FindResource(_repeat ? "AccentBrush" : "FaintTextBrush");
         RepeatButton.ToolTip = _repeat ? "Relecture automatique : activée" : "Relecture automatique : désactivée";
+        UpdateLoopTimer(); // la boucle entre les marqueurs suit la relecture automatique
     }
 
     // ---------------------------------------------------------------- Avance / retour rapide
@@ -773,6 +777,7 @@ public partial class VideoTile : UserControl
 
     private void UpdateProgress()
     {
+        RefreshMarkersIfLengthChanged();
         if (_restoreTargetMs >= 0 || _startPaused) CheckRestorePosition();
         if (_isSeeking) return; // pendant le glisser, le curseur et le temps suivent la souris
         long length = _player.Length;
@@ -1006,6 +1011,8 @@ public partial class VideoTile : UserControl
             VrPitch = Video360.Pitch,
             VrFov = Video360.FieldOfView,
             VrBackOff = Video360.BackOff,
+            MarkerAMs = _markerA >= 0 && IsMarkersOfCurrent ? _markerA : null,
+            MarkerBMs = _markerB >= 0 && IsMarkersOfCurrent ? _markerB : null,
         };
     }
 
@@ -1014,6 +1021,7 @@ public partial class VideoTile : UserControl
     {
         _autoSizePending = false; // on garde la taille enregistrée
         _startPaused = true;
+        _pendingMarkers = saved.MarkerAMs != null || saved.MarkerBMs != null ? saved : null;
         _pendingVr = saved.Vr != null ? saved : null; // vue VR et zoom, appliqués au premier élément lu
         _pendingMute = saved.Muted;
         _muted = saved.Muted;
@@ -1035,6 +1043,7 @@ public partial class VideoTile : UserControl
         _rewindTimer.Stop();
         _hideTimer.Stop();
         _volumeBadgeTimer.Stop();
+        _loopTimer.Stop();
         _player.Stop();
         SeekPreviewBox.Visibility = Visibility.Collapsed;
         _seekPreview?.Dispose();

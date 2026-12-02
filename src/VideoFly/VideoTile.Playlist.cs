@@ -72,6 +72,7 @@ public partial class VideoTile
 
         CoverImage.Source = null;
         Begin360ForItem(item);
+        BeginMarkersForItem(item);
         UpdateViewMode();
         UpdateTitle();
         _player.Play(_media);

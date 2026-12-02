@@ -182,10 +182,14 @@
                         </LinearGradientBrush>
                     </Grid.Background>
                     <StackPanel Margin="12,28,12,8">
-                        <Slider x:Name="SeekSlider" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="1000"
-                                IsMoveToPointEnabled="False"
-                                ValueChanged="SeekSlider_ValueChanged"
-                                MouseMove="SeekSlider_MouseMove" MouseLeave="SeekSlider_MouseLeave" />
+                        <Grid>
+                            <Slider x:Name="SeekSlider" Style="{StaticResource ModernSlider}" Minimum="0" Maximum="1000"
+                                    IsMoveToPointEnabled="False"
+                                    ValueChanged="SeekSlider_ValueChanged"
+                                    MouseMove="SeekSlider_MouseMove" MouseLeave="SeekSlider_MouseLeave" />
+                            <!-- Marqueurs A / B (clic droit sur la barre) et zone de boucle -->
+                            <Canvas x:Name="MarkerLayer" IsHitTestVisible="False" ClipToBounds="False" />
+                        </Grid>
                         <Grid Margin="0,2,0,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

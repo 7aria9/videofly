@@ -165,6 +165,10 @@ public sealed class SavedTile
     public double VrPitch { get; set; }
     public double VrFov { get; set; }
     public double VrBackOff { get; set; }
+
+    /// <summary>Marqueurs de l'élément en cours sur la barre de progression (ms) ; avec les deux, boucle entre eux.</summary>
+    public long? MarkerAMs { get; set; }
+    public long? MarkerBMs { get; set; }
 }
 
 /// <summary>Affichage 360° choisi à la main pour un fichier.</summary>
