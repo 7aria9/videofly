@@ -48,11 +48,12 @@ Lecteur de médias (vidéo et audio) léger pour Windows, écrit en C# (WPF + [L
 - Menu : **Fichier** (ouvrir une ou plusieurs vidéos, Ctrl+O ; historique ; fermer toutes les vignettes),
   **Vignettes** (dispositions, cascade) et **Options**
 - À l'ouverture, la vignette s'adapte à la taille de la vidéo (désactivable dans les Options)
-- **Vidéos 360° / VR** : bouton « 360° » dans la barre de titre de la vignette. L'image équirectangulaire est
+- **Vidéos 360° / VR** : bouton « 360° » à gauche du bouton de relecture automatique (il force la vue 360°). L'image équirectangulaire est
   projetée sur une sphère (rendu 3D par la carte graphique) et on regarde autour :
   - cliquer-glisser (ou glisser au doigt) pour tourner, Ctrl + molette (ou pincer) pour zoomer ;
   - au clavier, pour la vignette active : flèches pour tourner, + / − pour zoomer, 0 pour revenir de face.
   - Détection automatique à l'ouverture : métadonnées 360° du fichier (YouTube, Insta360, GoPro Max, Ricoh Theta…),
+    lues par LibVLC et directement dans le fichier (MP4/MOV : boîtes `sv3d` ou XML `GSpherical` ; MKV/WebM : `ProjectionType`),
     ou image 2:1 avec « 360 », « VR » ou « equirect » dans le nom. Le choix fait avec le bouton est mémorisé
     pour chaque fichier.
   - Vidéos VR stéréo (une image par œil, l'une au-dessus de l'autre ou côte à côte) : seule l'image de l'œil gauche

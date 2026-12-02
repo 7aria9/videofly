@@ -8,19 +8,20 @@ using LibVLCSharp.Shared;
 namespace VideoFly;
 
 /// <summary>
-/// Vidéos 360° (équirectangulaires) : bouton « 360° » dans la barre de titre de la vignette,
+/// Vidéos 360° (équirectangulaires) : bouton « 360° » à côté de la relecture automatique,
 /// détection automatique à l'ouverture, et choix fait à la main mémorisé pour chaque fichier.
 /// </summary>
 public partial class VideoTile
 {
     private bool _is360;
-    private bool _360Decided; // choix mémorisé ou détection déjà faite pour l'élément en cours
+    private bool _360Decided;  // choix mémorisé ou détection déjà faite pour l'élément en cours
+    private bool _360Manual;   // choix fait à la main (bouton) : la détection ne le remet pas en cause
+    private Stereo360Layout? _probedStereo; // disposition stéréo lue dans le fichier
+    private int _probeToken;   // ignore le résultat d'une analyse de fichier devenue obsolète
 
     // « 360 », « VR » ou « equirect… » comme mot à part dans le nom du fichier (ex. « plage_360.mp4 », « Concert VR.mkv »).
     private static readonly Regex Name360Hint =
         new(@"(?<![a-z0-9])(360|vr|vr360|360vr)(?![a-z0-9])|equirect", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
-
-    private const double TitleMarginRight = 106;
 
     /// <summary>La vignette affiche la vidéo en 360°.</summary>
     public bool Is360 => _is360 && !_closed;
@@ -37,28 +38,51 @@ public partial class VideoTile
     /// <summary>Nouvel élément de la playlist : choix mémorisé pour ce fichier, sinon détection à la première image.</summary>
     private void Begin360ForItem(PlaylistItem item)
     {
+        int token = ++_probeToken;
+        _probedStereo = null;
         if (item.IsAudio)
         {
-            _360Decided = true;
+            _360Decided = _360Manual = true;
             Set360(false);
             return;
         }
         if (_settings.Get360Choice(item.Path) is bool remembered)
         {
-            _360Decided = true;
+            _360Decided = _360Manual = true;
             Set360(remembered, resetView: true);
         }
         else
         {
-            _360Decided = false;
+            _360Decided = _360Manual = false;
             Set360(false);
+        }
+
+        // En parallèle : métadonnées 360° lues directement dans le fichier (LibVLC ne les remonte pas toujours),
+        // et disposition stéréo éventuelle.
+        string path = item.Path;
+        Task.Run(() => Spherical360Probe.Probe(path)).ContinueWith(t =>
+        {
+            if (t.IsFaulted) return;
+            OnUi(() => OnFileProbed(token, t.Result));
+        }, TaskScheduler.Default);
+    }
+
+    private void OnFileProbed(int token, Spherical360Probe.Result result)
+    {
+        if (token != _probeToken || _current == null || _isAudio) return;
+        _probedStereo = result.Stereo;
+        if (_probedStereo is { } stereo) Video360.StereoLayout = stereo;
+        if (result.Is360 && !_360Manual && !_is360)
+        {
+            _360Decided = true;
+            Set360(true, resetView: true);
         }
     }
 
     /// <summary>Taille de l'image connue (première image) : on regarde si c'est une vidéo 360°.</summary>
     private void OnVideoSizeFor360(int width, int height)
     {
-        Video360.StereoLayout = GuessStereoLayout(width, height);
+        Video360.StereoLayout = _probedStereo ?? GuessStereoLayout(width, height);
         if (_360Decided || _current == null || _isAudio) return;
         _360Decided = true;
         if (Detect360(_current.Path, width, height)) Set360(true, resetView: true);
@@ -109,7 +133,7 @@ public partial class VideoTile
     {
         if (_current == null || _isAudio) return;
         bool enable = !_is360;
-        _360Decided = true;
+        _360Decided = _360Manual = true;
         _settings.Set360Choice(_current.Path, enable);
         Set360(enable, resetView: true);
     }
@@ -129,13 +153,9 @@ public partial class VideoTile
         Video360.Visibility = video && _is360 ? Visibility.Visible : Visibility.Collapsed;
 
         View360Button.Visibility = video ? Visibility.Visible : Visibility.Collapsed;
-        View360Button.Foreground = (Brush)FindResource(_is360 ? "AccentBrush" : "TextBrush");
+        View360Button.Foreground = (Brush)FindResource(_is360 ? "AccentBrush" : "FaintTextBrush");
         View360Button.ToolTip = _is360
-            ? "Vidéo 360° : activée (cliquer-glisser pour regarder autour, Ctrl + molette pour zoomer)"
-            : "Vidéo 360° : désactivée";
-
-        var margin = TitleText.Margin;
-        margin.Right = TitleMarginRight + (video ? View360Button.Width + 2 : 0);
-        TitleText.Margin = margin;
+            ? "Vue 360° : activée (cliquer-glisser pour regarder autour, Ctrl + molette pour zoomer)"
+            : "Vue 360° : désactivée (cliquer pour forcer la vue 360°)";
     }
 }

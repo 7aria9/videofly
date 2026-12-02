@@ -144,10 +144,6 @@
                                FontWeight="SemiBold" VerticalAlignment="Top" Margin="14,10,106,0"
                                TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,6,0">
-                        <Button x:Name="View360Button" Style="{StaticResource TitleButton}" Width="38"
-                                FontFamily="{StaticResource UiFont}" FontSize="11" FontWeight="SemiBold"
-                                Content="360°" ToolTip="Vidéo 360° : désactivée" Click="View360Button_Click"
-                                Visibility="Collapsed" />
                         <Button x:Name="FullScreenButton" Style="{StaticResource TitleButton}"
                                 Content="&#xE740;" ToolTip="Plein écran (F11)" Click="FullScreenButton_Click" />
                         <Button x:Name="MaximizeButton" Style="{StaticResource TitleButton}"
@@ -201,6 +197,11 @@
                                        Foreground="{StaticResource SubtleTextBrush}" VerticalAlignment="Center" />
 
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button x:Name="View360Button" Style="{StaticResource TileButton}" Width="40"
+                                        FontFamily="{StaticResource UiFont}" FontSize="12" FontWeight="SemiBold"
+                                        Content="360°" Foreground="{StaticResource FaintTextBrush}" Margin="1,0,0,0"
+                                        ToolTip="Vue 360° : désactivée (cliquer pour forcer la vue 360°)"
+                                        Click="View360Button_Click" Visibility="Collapsed" />
                                 <Button x:Name="RepeatButton" Style="{StaticResource TileButton}" Content="&#xE8EE;"
                                         Foreground="{StaticResource AccentBrush}" Margin="1,0,8,0"
                                         ToolTip="Relecture automatique : activée" Click="RepeatButton_Click" />
