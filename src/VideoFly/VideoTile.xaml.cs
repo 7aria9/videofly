@@ -169,6 +169,7 @@ public partial class VideoTile : UserControl
         _hideTimer.Tick += (_, _) => HideControlsIfIdle();
         _rewindTimer.Tick += RewindTimer_Tick;
         _uiTimer.Tick += (_, _) => UpdateProgress();
+        _uiTimer.Tick += (_, _) => Check360Frame(); // vidéo 3D sans métadonnées : reconnue d'après l'image
         _uiTimer.Start();
 
         VolumeSlider.Value = Math.Clamp(settings.Volume, 0, (int)VolumeSlider.Maximum);

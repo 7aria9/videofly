@@ -10,6 +10,24 @@ namespace VideoFly;
 public enum Stereo360Layout { Mono, TopBottom, SideBySide }
 
 /// <summary>
+/// Format d'une vidéo VR : étendue (360° tout autour, ou 180° devant soi, « VR180 ») et images par œil.
+/// Pour les vidéos stéréo (3D), seule l'image de l'œil gauche est affichée.
+/// </summary>
+public enum VrFormat
+{
+    /// <summary>360°, une seule image (2:1).</summary>
+    Mono360,
+    /// <summary>360° 3D, une image par œil l'une au-dessus de l'autre (carré).</summary>
+    TopBottom360,
+    /// <summary>360° 3D, une image par œil côte à côte (4:1).</summary>
+    SideBySide360,
+    /// <summary>VR180 3D, une image par œil côte à côte (2:1) : le format le plus courant des vidéos « VR ».</summary>
+    SideBySide180,
+    /// <summary>180°, une seule image (1:1).</summary>
+    Mono180,
+}
+
+/// <summary>
 /// Affichage d'une vidéo 360° (projection équirectangulaire) : l'image est plaquée à l'intérieur d'une sphère
 /// et la caméra, placée au centre, regarde dans la direction choisie.
 /// <list type="bullet">
@@ -29,10 +47,12 @@ public sealed class Video360View : Viewport3D
     private const int LongitudeSegments = 96;
     private const int LatitudeSegments = 48;
 
-    private static readonly MeshGeometry3D SphereMesh = CreateInnerSphere();
+    private static readonly MeshGeometry3D SphereMesh = CreateInnerSphere(360);
+    private static readonly MeshGeometry3D HemisphereMesh = CreateInnerSphere(180);
 
     private readonly PerspectiveCamera _camera;
     private readonly ImageBrush _brush;
+    private readonly GeometryModel3D _model;
     private double _yaw, _pitch, _fov = DefaultFov;
 
     // Cliquer-glisser
@@ -62,7 +82,8 @@ public sealed class Video360View : Viewport3D
         // Lumière ambiante blanche : l'image garde exactement ses couleurs.
         var group = new Model3DGroup();
         group.Children.Add(new AmbientLight(Colors.White));
-        group.Children.Add(new GeometryModel3D(SphereMesh, material) { BackMaterial = material });
+        _model = new GeometryModel3D(SphereMesh, material) { BackMaterial = material };
+        group.Children.Add(_model);
         Children.Add(new ModelVisual3D { Content = group });
 
         UpdateCamera();
@@ -75,26 +96,27 @@ public sealed class Video360View : Viewport3D
         set => _brush.ImageSource = value;
     }
 
-    /// <summary>
-    /// Vidéo stéréoscopique (une image par œil) : on n'affiche que celle de l'œil gauche.
-    /// <see cref="Stereo360Layout.TopBottom"/> : œil gauche en haut ; <see cref="Stereo360Layout.SideBySide"/> : à gauche.
-    /// </summary>
-    public Stereo360Layout StereoLayout
+    /// <summary>Format de la vidéo : sphère entière ou demi-sphère, et partie de l'image utilisée (œil gauche).</summary>
+    public VrFormat Format
     {
-        get => _stereo;
+        get => _format;
         set
         {
-            _stereo = value;
+            _format = value;
+            _model.Geometry = Is180 ? HemisphereMesh : SphereMesh;
             _brush.Viewbox = value switch
             {
-                Stereo360Layout.TopBottom => new Rect(0, 0, 1, 0.5),
-                Stereo360Layout.SideBySide => new Rect(0, 0, 0.5, 1),
+                VrFormat.TopBottom360 => new Rect(0, 0, 1, 0.5),
+                VrFormat.SideBySide360 or VrFormat.SideBySide180 => new Rect(0, 0, 0.5, 1),
                 _ => new Rect(0, 0, 1, 1),
             };
+            SetView(_yaw, _pitch, _fov); // en 180°, le regard reste dans la moitié filmée
         }
     }
 
-    private Stereo360Layout _stereo;
+    private VrFormat _format;
+
+    private bool Is180 => _format is VrFormat.SideBySide180 or VrFormat.Mono180;
 
     /// <summary>Direction horizontale du regard, en degrés (0 = centre de l'image, positif vers la droite).</summary>
     public double Yaw => _yaw;
@@ -108,6 +130,7 @@ public sealed class Video360View : Viewport3D
     public void SetView(double yaw, double pitch, double fov)
     {
         _yaw = NormalizeYaw(yaw);
+        if (Is180) _yaw = Math.Clamp(_yaw, -90, 90); // derrière, il n'y a rien de filmé
         _pitch = Math.Clamp(pitch, -MaxPitch, MaxPitch);
         _fov = Math.Clamp(fov, MinFov, MaxFov);
         UpdateCamera();
@@ -247,11 +270,13 @@ public sealed class Video360View : Viewport3D
     // ---------------------------------------------------------------- Sphère
 
     /// <summary>
-    /// Sphère texturée en équirectangulaire : u = 0..1 de −180° à +180° de longitude (0,5 = devant, axe −Z),
-    /// v = 0..1 du pôle nord au pôle sud. La colonne de la couture est dédoublée pour que la texture ne se replie pas.
+    /// Sphère (360°) ou demi-sphère avant (180°) texturée en équirectangulaire : u = 0..1 couvre la longitude
+    /// de −étendue/2 à +étendue/2 (0,5 = devant, axe −Z), v = 0..1 du pôle nord au pôle sud.
+    /// En 360°, la colonne de la couture est dédoublée pour que la texture ne se replie pas.
     /// </summary>
-    private static MeshGeometry3D CreateInnerSphere()
+    private static MeshGeometry3D CreateInnerSphere(double extentDegrees)
     {
+        double extent = extentDegrees * Math.PI / 180;
         var mesh = new MeshGeometry3D();
         for (int i = 0; i <= LatitudeSegments; i++)
         {
@@ -260,7 +285,7 @@ public sealed class Video360View : Viewport3D
             for (int j = 0; j <= LongitudeSegments; j++)
             {
                 double u = (double)j / LongitudeSegments;
-                double lon = -Math.PI + u * 2 * Math.PI;
+                double lon = (u - 0.5) * extent;
                 mesh.Positions.Add(new Point3D(
                     SphereRadius * Math.Sin(lon) * Math.Cos(lat),
                     SphereRadius * Math.Sin(lat),

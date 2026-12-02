@@ -201,7 +201,12 @@
                                         FontFamily="{StaticResource UiFont}" FontSize="12" FontWeight="SemiBold"
                                         Content="360°" Foreground="{StaticResource FaintTextBrush}" Margin="1,0,0,0"
                                         ToolTip="Vue 360° : désactivée (cliquer pour forcer la vue 360°)"
-                                        Click="View360Button_Click" Visibility="Collapsed" />
+                                        Click="View360Button_Click" Visibility="Collapsed"
+                                        ContextMenuOpening="View360Button_ContextMenuOpening">
+                                    <Button.ContextMenu>
+                                        <ContextMenu />
+                                    </Button.ContextMenu>
+                                </Button>
                                 <Button x:Name="RepeatButton" Style="{StaticResource TileButton}" Content="&#xE8EE;"
                                         Foreground="{StaticResource AccentBrush}" Margin="1,0,8,0"
                                         ToolTip="Relecture automatique : activée" Click="RepeatButton_Click" />
