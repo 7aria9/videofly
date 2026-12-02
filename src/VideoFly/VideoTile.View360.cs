@@ -26,6 +26,7 @@ public partial class VideoTile
     private bool _formatFromFile;   // métadonnées trouvées : inutile d'analyser l'image
     private int _probeToken;        // ignore le résultat d'une analyse de fichier devenue obsolète
     private int _videoWidth, _videoHeight;
+    private SavedTile? _pendingVr;  // session restaurée : vue VR à remettre au premier élément lu
 
     // Analyse de l'image (vidéo 3D sans métadonnées) : quelques essais pendant les premières secondes.
     private const int FrameChecksPerItem = 15;
@@ -60,8 +61,18 @@ public partial class VideoTile
 
         if (item.IsAudio)
         {
+            _pendingVr = null;
             _360Manual = true;
             Set360(false);
+            return;
+        }
+        if (_pendingVr is { Vr: bool savedVr } pending)
+        {
+            // Session restaurée : même vue que lors de l'enregistrement (format, direction du regard, zoom).
+            _pendingVr = null;
+            _360Manual = true;
+            Set360(savedVr, ParseFormat(pending.VrFormat) ?? VrFormat.Mono360, resetView: true);
+            if (savedVr) Video360.RestoreView(pending.VrYaw, pending.VrPitch, pending.VrFov, pending.VrBackOff);
             return;
         }
         if (_settings.Get360Choice(item.Path) is { } remembered)

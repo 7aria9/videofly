@@ -22,6 +22,9 @@ public sealed class SessionFile
     public double DesktopHeight { get; set; }
     public List<SavedTile> Tiles { get; set; } = new();
 
+    /// <summary>Place de la fenêtre (et donc écran, s'il y en a plusieurs) à l'enregistrement ; absent dans les anciennes sessions.</summary>
+    public WindowPlacement? Window { get; set; }
+
     private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
 
     public void Save(string path) => File.WriteAllText(path, JsonSerializer.Serialize(this, Options));

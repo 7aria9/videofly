@@ -136,6 +136,16 @@ public sealed class Video360View : Viewport3D
     /// <summary>Champ de vision horizontal, en degrés.</summary>
     public double FieldOfView => _fov;
 
+    /// <summary>Recul de la caméra (dézoom au-delà du champ maximal), en rayons de sphère.</summary>
+    public double BackOff => _backOff;
+
+    /// <summary>Remet une vue enregistrée (session) : direction, champ de vision et recul.</summary>
+    public void RestoreView(double yaw, double pitch, double fov, double backOff)
+    {
+        _backOff = Math.Clamp(backOff, 0, MaxBackOff);
+        SetView(yaw, pitch, fov <= 0 ? DefaultFov : fov);
+    }
+
     public void SetView(double yaw, double pitch, double fov)
     {
         _yaw = NormalizeYaw(yaw);
