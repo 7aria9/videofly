@@ -50,6 +50,26 @@ public sealed class AppSettings
     public HistoryEntry? FindInHistory(string path) =>
         History.FirstOrDefault(h => string.Equals(h.Path, path, StringComparison.OrdinalIgnoreCase));
 
+    /// <summary>
+    /// Choix faits à la main pour l'affichage 360° (prioritaires sur la détection automatique),
+    /// le plus récent en premier. Les plus anciens sont oubliés au-delà de <see cref="Max360Choices"/>.
+    /// </summary>
+    public List<View360Choice> View360Choices { get; set; } = new();
+
+    public const int Max360Choices = 200;
+
+    public bool? Get360Choice(string path) =>
+        View360Choices.FirstOrDefault(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase))?.Is360;
+
+    public void Set360Choice(string path, bool is360)
+    {
+        if (string.IsNullOrEmpty(path)) return;
+        View360Choices.RemoveAll(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase));
+        View360Choices.Insert(0, new View360Choice { Path = path, Is360 = is360 });
+        if (View360Choices.Count > Max360Choices)
+            View360Choices.RemoveRange(Max360Choices, View360Choices.Count - Max360Choices);
+    }
+
     /// <summary>Mémorise où on s'est arrêté dans la vidéo.</summary>
     public void UpdatePosition(string path, long positionMs, long lengthMs)
     {
@@ -128,6 +148,13 @@ public sealed class SavedTile
     public int Volume { get; set; } = 80;
     public bool Muted { get; set; }
     public bool Repeat { get; set; } = true;
+}
+
+/// <summary>Affichage 360° choisi à la main pour un fichier.</summary>
+public sealed class View360Choice
+{
+    public string Path { get; set; } = "";
+    public bool Is360 { get; set; }
 }
 
 /// <summary>Place de la fenêtre principale (taille « normale » même si elle était agrandie).</summary>

@@ -150,8 +150,13 @@ public partial class VideoTile : UserControl
         // ou une reprise de lecture.
         _player = new MediaPlayer(App.LibVlc) { EnableHardwareDecoding = false };
         _renderer = new VideoFrameRenderer(_player, Dispatcher);
-        _renderer.SourceChanged += source => VideoImage.Source = source;
+        _renderer.SourceChanged += source =>
+        {
+            VideoImage.Source = source;
+            Video360.Source = source; // même image, projetée sur une sphère en mode 360°
+        };
         _renderer.VideoSizeChanged += OnVideoSizeKnown;
+        _renderer.VideoSizeChanged += OnVideoSizeFor360;
 
         // Les évènements LibVLC arrivent sur un autre thread : on repasse sur le thread UI.
         // Après la fermeture, le lecteur est libéré : on ignore les évènements encore en attente.

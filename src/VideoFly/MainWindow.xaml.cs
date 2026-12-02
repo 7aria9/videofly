@@ -919,6 +919,13 @@ public partial class MainWindow : Window
             e.Handled = true;
             return;
         }
+        // Vidéo 360° : flèches pour regarder autour, + / − pour zoomer, 0 pour revenir de face.
+        if ((Keyboard.Modifiers & ~ModifierKeys.Shift) == ModifierKeys.None && (_fullScreenTile ?? _activeTile) is { Is360: true } vrTile
+            && vrTile.Handle360Key(e.Key))
+        {
+            e.Handled = true;
+            return;
+        }
         if (e.Key == Key.Space && Keyboard.Modifiers == ModifierKeys.Control)
         {
             ToggleAllPlayPause();

@@ -71,6 +71,7 @@ public partial class VideoTile
         _restoreTicks = 0;
 
         CoverImage.Source = null;
+        Begin360ForItem(item);
         UpdateViewMode();
         UpdateTitle();
         _player.Play(_media);
@@ -156,7 +157,7 @@ public partial class VideoTile
     {
         bool showAudioView = _current == null || _isAudio;
         AudioView.Visibility = showAudioView ? Visibility.Visible : Visibility.Collapsed;
-        VideoImage.Visibility = showAudioView ? Visibility.Collapsed : Visibility.Visible;
+        UpdateVideoSurface(); // image à plat ou en 360°
 
         if (_current == null)
         {
