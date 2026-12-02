@@ -58,14 +58,17 @@ public sealed class AppSettings
 
     public const int Max360Choices = 200;
 
-    public bool? Get360Choice(string path) =>
-        View360Choices.FirstOrDefault(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase))?.Is360;
+    public View360Choice? Get360Choice(string path) =>
+        View360Choices.FirstOrDefault(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase));
 
-    public void Set360Choice(string path, bool is360)
+    public void Forget360Choice(string path) =>
+        View360Choices.RemoveAll(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase));
+
+    public void Set360Choice(string path, bool is360, string? format)
     {
         if (string.IsNullOrEmpty(path)) return;
-        View360Choices.RemoveAll(c => string.Equals(c.Path, path, StringComparison.OrdinalIgnoreCase));
-        View360Choices.Insert(0, new View360Choice { Path = path, Is360 = is360 });
+        Forget360Choice(path);
+        View360Choices.Insert(0, new View360Choice { Path = path, Is360 = is360, Format = format });
         if (View360Choices.Count > Max360Choices)
             View360Choices.RemoveRange(Max360Choices, View360Choices.Count - Max360Choices);
     }
@@ -155,6 +158,9 @@ public sealed class View360Choice
 {
     public string Path { get; set; } = "";
     public bool Is360 { get; set; }
+
+    /// <summary>Format VR choisi (nom d'une valeur de <see cref="VrFormat"/>) ; absent : 360° simple.</summary>
+    public string? Format { get; set; }
 }
 
 /// <summary>Place de la fenêtre principale (taille « normale » même si elle était agrandie).</summary>

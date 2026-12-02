@@ -48,15 +48,18 @@ Lecteur de médias (vidéo et audio) léger pour Windows, écrit en C# (WPF + [L
 - Menu : **Fichier** (ouvrir une ou plusieurs vidéos, Ctrl+O ; historique ; fermer toutes les vignettes),
   **Vignettes** (dispositions, cascade) et **Options**
 - À l'ouverture, la vignette s'adapte à la taille de la vidéo (désactivable dans les Options)
-- **Vidéos 360° / VR** : bouton « 360° » dans la barre de titre de la vignette. L'image équirectangulaire est
-  projetée sur une sphère (rendu 3D par la carte graphique) et on regarde autour :
+- **Vidéos 360° / VR** : bouton « 360° » à gauche du bouton de relecture automatique. Un clic force la vue VR
+  (ou revient à la vue normale) ; un clic droit choisit le format : 360°, 360° 3D (haut / bas ou côte à côte),
+  180° 3D côte à côte (VR180), 180°, ou « Détection automatique ». Le choix est mémorisé pour chaque fichier.
+  L'image est projetée sur une sphère (ou une demi-sphère en 180°), rendue par la carte graphique :
   - cliquer-glisser (ou glisser au doigt) pour tourner, Ctrl + molette (ou pincer) pour zoomer ;
   - au clavier, pour la vignette active : flèches pour tourner, + / − pour zoomer, 0 pour revenir de face.
-  - Détection automatique à l'ouverture : métadonnées 360° du fichier (YouTube, Insta360, GoPro Max, Ricoh Theta…),
-    ou image 2:1 avec « 360 », « VR » ou « equirect » dans le nom. Le choix fait avec le bouton est mémorisé
-    pour chaque fichier.
-  - Vidéos VR stéréo (une image par œil, l'une au-dessus de l'autre ou côte à côte) : seule l'image de l'œil gauche
-    est affichée.
+  - Détection automatique à l'ouverture : métadonnées 360° (YouTube, Insta360, GoPro Max, Ricoh Theta…), lues par
+    LibVLC et directement dans le fichier (MP4/MOV : `sv3d`, `GSpherical` ; MKV/WebM : `ProjectionType`) ;
+    sinon, une image dont les deux moitiés montrent la même scène est reconnue comme vidéo 3D (VR180 côte à côte
+    si l'image est 2:1, 360° haut / bas si elle est carrée), même quand les métadonnées ont été perdues
+    (vidéo recoupée ou réencodée) ; enfin, une image 2:1 avec « 360 » ou « VR » dans le nom.
+  - Vidéos 3D : seule l'image de l'œil gauche est affichée.
 - **Audio** : MP3, FLAC, WAV, OGG, Opus, M4A, AAC, WMA… La vignette affiche la pochette, le titre,
   l'artiste et l'album lus dans les tags du fichier.
 - **Playlists** : chaque vignette a sa playlist (bouton liste dans les commandes).
