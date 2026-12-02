@@ -232,6 +232,7 @@ public partial class MainWindow : Window
             DesktopWidth = Desktop.ActualWidth,
             DesktopHeight = Desktop.ActualHeight,
             Tiles = tiles.Select(t => t.ToSaved()).ToList(),
+            Window = CurrentWindowPlacement(),
         };
         try
         {
@@ -261,6 +262,9 @@ public partial class MainWindow : Window
         }
 
         foreach (var tile in _tiles.ToList()) CloseTile(tile);
+        // Fenêtre remise à sa place, sur l'écran où la session a été enregistrée (s'il est toujours branché),
+        // avant les vignettes : leurs places dépendent de la taille de la zone principale.
+        if (file.Window != null && ApplyWindowPlacement(file.Window)) UpdateLayout();
         if (file.LayoutId != null) _settings.LayoutId = file.LayoutId;
         int opened = RestoreTiles(file.Tiles, file.AutoLayout, new Size(file.DesktopWidth, file.DesktopHeight));
         _sessionFilePath = path;
@@ -942,13 +946,25 @@ public partial class MainWindow : Window
     /// <summary>Remet la fenêtre où elle était (si cet endroit est toujours visible : écran débranché…).</summary>
     private void RestoreWindowPlacement()
     {
-        var w = _settings.Window;
-        if (w == null || w.Width < MinWidth || w.Height < MinHeight) return;
+        if (_settings.Window is { } w) ApplyWindowPlacement(w);
+    }
+
+    /// <summary>
+    /// Place la fenêtre (position, taille, agrandie ou non) : elle revient sur le même écran.
+    /// Rien n'est fait si cet endroit n'est plus visible (écran débranché…). Vrai si la fenêtre a été placée.
+    /// </summary>
+    private bool ApplyWindowPlacement(WindowPlacement w)
+    {
+        if (w.Width < MinWidth || w.Height < MinHeight) return false;
         var screen = new Rect(SystemParameters.VirtualScreenLeft, SystemParameters.VirtualScreenTop,
                               SystemParameters.VirtualScreenWidth, SystemParameters.VirtualScreenHeight);
         var bounds = new Rect(w.Left, w.Top, w.Width, w.Height);
-        if (!screen.IntersectsWith(bounds) || Rect.Intersect(screen, bounds).Width < 100) return;
+        if (!screen.IntersectsWith(bounds) || Rect.Intersect(screen, bounds).Width < 100) return false;
+        ExitFullScreen();
         WindowStartupLocation = WindowStartupLocation.Manual;
+        // Une fenêtre agrandie ne se déplace pas : on la remet en taille normale, on la déplace, puis on l'agrandit
+        // (elle s'agrandit alors sur l'écran où elle se trouve).
+        if (WindowState != WindowState.Normal) WindowState = WindowState.Normal;
         Left = w.Left;
         Top = w.Top;
         Width = w.Width;
@@ -958,19 +974,29 @@ public partial class MainWindow : Window
             WindowState = WindowState.Maximized;
             Window_StateChanged(this, EventArgs.Empty); // marges de la fenêtre agrandie sans cadre
         }
+        return true;
     }
 
     private void SaveWindowPlacement()
     {
-        var r = WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
-        if (r.IsEmpty || r.Width <= 0) return;
-        _settings.Window = new WindowPlacement
+        if (CurrentWindowPlacement() is { } placement) _settings.Window = placement;
+    }
+
+    /// <summary>Place actuelle de la fenêtre (taille « normale » si elle est agrandie ; celle d'avant le plein écran).</summary>
+    private WindowPlacement? CurrentWindowPlacement()
+    {
+        bool fullScreen = _fullScreenTile != null;
+        var state = fullScreen ? _stateBeforeFullScreen : WindowState;
+        var r = fullScreen ? _boundsBeforeFullScreen
+              : WindowState == WindowState.Normal ? new Rect(Left, Top, Width, Height) : RestoreBounds;
+        if (r.IsEmpty || r.Width <= 0) return null;
+        return new WindowPlacement
         {
             Left = r.Left,
             Top = r.Top,
             Width = r.Width,
             Height = r.Height,
-            Maximized = WindowState == WindowState.Maximized,
+            Maximized = state == WindowState.Maximized,
         };
     }
 

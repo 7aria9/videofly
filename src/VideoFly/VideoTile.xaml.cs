@@ -1000,6 +1000,12 @@ public partial class VideoTile : UserControl
             Volume = (int)Math.Round(VolumeSlider.Value),
             Muted = _muted,
             Repeat = _repeat,
+            Vr = _current != null && !_isAudio ? _is360 : null,
+            VrFormat = _current != null && !_isAudio ? _vrFormat.ToString() : null,
+            VrYaw = Video360.Yaw,
+            VrPitch = Video360.Pitch,
+            VrFov = Video360.FieldOfView,
+            VrBackOff = Video360.BackOff,
         };
     }
 
@@ -1008,6 +1014,7 @@ public partial class VideoTile : UserControl
     {
         _autoSizePending = false; // on garde la taille enregistrée
         _startPaused = true;
+        _pendingVr = saved.Vr != null ? saved : null; // vue VR et zoom, appliqués au premier élément lu
         _pendingMute = saved.Muted;
         _muted = saved.Muted;
         _restoringVolume = true;

@@ -151,6 +151,20 @@ public sealed class SavedTile
     public int Volume { get; set; } = 80;
     public bool Muted { get; set; }
     public bool Repeat { get; set; } = true;
+
+    /// <summary>
+    /// Vue VR de l'élément en cours : vrai = 360° / 180°, faux = vue normale, absent (anciennes sessions) = détection.
+    /// </summary>
+    public bool? Vr { get; set; }
+
+    /// <summary>Format VR (nom d'une valeur de <see cref="VideoFly.VrFormat"/>).</summary>
+    public string? VrFormat { get; set; }
+
+    /// <summary>Direction du regard et zoom en vue VR (degrés ; recul en rayons de sphère).</summary>
+    public double VrYaw { get; set; }
+    public double VrPitch { get; set; }
+    public double VrFov { get; set; }
+    public double VrBackOff { get; set; }
 }
 
 /// <summary>Affichage 360° choisi à la main pour un fichier.</summary>

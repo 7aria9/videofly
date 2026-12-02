@@ -22,8 +22,10 @@ Lecteur de médias (vidéo et audio) léger pour Windows, écrit en C# (WPF + [L
   à la même place, au même moment (en pause), avec leur playlist, leur volume et la relecture
   (« Ne plus demander », modifiable dans les Options).
 - Sessions `.flyv` : Fichier › Enregistrer la session (Ctrl+S) sauvegarde les vidéos ouvertes, leur place, leur
-  moment de lecture et la disposition ; Fichier › Ouvrir une session (ou double-clic sur le fichier .flyv) les
-  rouvre, en pause, à la place des vignettes ouvertes.
+  moment de lecture, la vue VR (360° / 180°, format, direction du regard et zoom), la disposition, ainsi que la
+  place de la fenêtre et donc l'écran où elle se trouvait ; Fichier › Ouvrir une session (ou double-clic sur le
+  fichier .flyv) les rouvre, en pause, à la place des vignettes ouvertes, et remet la fenêtre sur cet écran
+  (s'il est toujours branché).
 - Dans chaque vignette :
   - volume jusqu'à 250 % (au-delà de 100 %, le son est amplifié) ; la molette de la souris
     sur la vignette règle son volume par pas de 5 %, avec un arrêt à 100 %
