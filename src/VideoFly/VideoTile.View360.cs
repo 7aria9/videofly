@@ -269,7 +269,7 @@ public partial class VideoTile
         View360Button.Foreground = (Brush)FindResource(_is360 ? "AccentBrush" : "FaintTextBrush");
         string label = FormatLabels.First(f => f.Format == _vrFormat).Label;
         View360Button.ToolTip = _is360
-            ? $"Vue VR : {label} (cliquer-glisser pour regarder autour, Ctrl + molette pour zoomer).\nClic droit : changer de format."
+            ? $"Vue VR : {label} (cliquer-glisser pour regarder autour, molette pour zoomer, Ctrl + molette pour le volume).\nClic droit : changer de format."
             : "Vue VR : désactivée (cliquer pour forcer la vue 360°).\nClic droit : choisir le format (360°, 180°, 3D…).";
     }
 }
