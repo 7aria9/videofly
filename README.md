@@ -22,7 +22,7 @@ Lecteur de médias (vidéo et audio) léger pour Windows, écrit en C# (WPF + [L
   à la même place, au même moment (en pause), avec leur playlist, leur volume et la relecture
   (« Ne plus demander », modifiable dans les Options).
 - Sessions `.flyv` : Fichier › Enregistrer la session (Ctrl+S) sauvegarde les vidéos ouvertes, leur place, leur
-  moment de lecture, la vue VR (360° / 180°, format, direction du regard et zoom), la disposition, ainsi que la
+  moment de lecture, les marqueurs, la vue VR (360° / 180°, format, direction du regard et zoom), la disposition, ainsi que la
   place de la fenêtre et donc l'écran où elle se trouvait ; Fichier › Ouvrir une session (ou double-clic sur le
   fichier .flyv) les rouvre, en pause, à la place des vignettes ouvertes, et remet la fenêtre sur cet écran
   (s'il est toujours branché).
@@ -31,6 +31,10 @@ Lecteur de médias (vidéo et audio) léger pour Windows, écrit en C# (WPF + [L
     sur la vignette règle son volume par pas de 5 %, avec un arrêt à 100 %
   - plein écran (bouton en haut de la vignette, F11 ou double-clic sur l'image ; Échap pour sortir) :
     la vignette occupe tout l'écran, les autres continuent en arrière-plan
+  - marqueurs sur la barre de progression (deux au plus) : clic droit pour poser le premier (A), puis le second (B) ;
+    s'il est placé avant le premier, les deux sont inversés. Avec les deux marqueurs et la relecture automatique
+    activée, la lecture boucle entre A et B. Clic droit sur un marqueur pour l'enlever ; clic droit ailleurs quand
+    les deux sont posés pour recommencer. Les marqueurs sont enregistrés dans la session.
   - aperçu au survol de la barre de progression : petite image et temps à l'endroit du pointeur
   - relecture automatique activée par défaut (bouton à gauche des commandes) : la vidéo, ou la playlist
     une fois terminée, recommence au début
