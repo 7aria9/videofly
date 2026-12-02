@@ -31,7 +31,7 @@ public enum VrFormat
 /// Affichage d'une vidéo 360° (projection équirectangulaire) : l'image est plaquée à l'intérieur d'une sphère
 /// et la caméra, placée au centre, regarde dans la direction choisie.
 /// <list type="bullet">
-/// <item>souris : cliquer-glisser pour regarder autour ; Ctrl + molette pour zoomer ;</item>
+/// <item>souris : cliquer-glisser pour regarder autour ; molette pour zoomer (Ctrl + molette : volume) ;</item>
 /// <item>tactile : glisser avec un doigt, pincer pour zoomer ;</item>
 /// <item>clavier (via <see cref="HandleKey"/>) : flèches pour tourner, + / − pour zoomer, 0 pour revenir de face.</item>
 /// </list>
@@ -213,8 +213,9 @@ public sealed class Video360View : Viewport3D
     protected override void OnMouseWheel(MouseWheelEventArgs e)
     {
         base.OnMouseWheel(e);
-        // Ctrl + molette : zoom. La molette seule reste le réglage du volume de la vignette.
-        if (Keyboard.Modifiers != ModifierKeys.Control) return;
+        // Molette : zoom. Ctrl + molette laisse passer au réglage du volume de la vignette
+        // (la molette sur les commandes du bas ou sur le curseur de volume règle aussi le volume).
+        if (Keyboard.Modifiers == ModifierKeys.Control) return;
         Zoom(e.Delta > 0 ? 1 / 1.1 : 1.1);
         e.Handled = true;
     }

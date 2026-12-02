@@ -52,7 +52,8 @@ Lecteur de médias (vidéo et audio) léger pour Windows, écrit en C# (WPF + [L
   (ou revient à la vue normale) ; un clic droit choisit le format : 360°, 360° 3D (haut / bas ou côte à côte),
   180° 3D côte à côte (VR180), 180°, ou « Détection automatique ». Le choix est mémorisé pour chaque fichier.
   L'image est projetée sur une sphère (ou une demi-sphère en 180°), rendue par la carte graphique :
-  - cliquer-glisser (ou glisser au doigt) pour tourner, Ctrl + molette (ou pincer) pour zoomer ;
+  - cliquer-glisser (ou glisser au doigt) pour tourner, molette (ou pincer) pour zoomer ; en vue VR, le volume se règle
+    avec Ctrl + molette, ou la molette sur les commandes du bas ;
   - au clavier, pour la vignette active : flèches pour tourner, + / − pour zoomer, 0 pour revenir de face.
   - Détection automatique à l'ouverture : métadonnées 360° (YouTube, Insta360, GoPro Max, Ricoh Theta…), lues par
     LibVLC et directement dans le fichier (MP4/MOV : `sv3d`, `GSpherical` ; MKV/WebM : `ProjectionType`) ;
