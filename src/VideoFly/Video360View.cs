@@ -42,6 +42,11 @@ public sealed class Video360View : Viewport3D
     public const double DefaultFov = 90;
     private const double MinFov = 30;
     private const double MaxFov = 120;
+    // Au-delà du champ de vision maximal, dézoomer recule la caméra (en rayons de sphère) : en 180°, on voit alors
+    // toute la demi-sphère filmée, avec du noir autour ; en 360°, on reste à l'intérieur de la sphère.
+    private const double MaxBackOff180 = 2.2;
+    private const double MaxBackOff360 = 0.75;
+    private const double BackOffPerZoomStep = 1.0; // pour un facteur de zoom de 1,1 : recul de 0,1 rayon
     private const double MaxPitch = 89;
     private const double SphereRadius = 10;
     private const int LongitudeSegments = 96;
@@ -54,6 +59,7 @@ public sealed class Video360View : Viewport3D
     private readonly ImageBrush _brush;
     private readonly GeometryModel3D _model;
     private double _yaw, _pitch, _fov = DefaultFov;
+    private double _backOff; // recul de la caméra, en rayons de sphère (0 = au centre)
 
     // Cliquer-glisser
     private bool _dragging;
@@ -70,7 +76,7 @@ public sealed class Video360View : Viewport3D
             Position = new Point3D(0, 0, 0),
             UpDirection = new Vector3D(0, 1, 0),
             NearPlaneDistance = 0.01,
-            FarPlaneDistance = SphereRadius * 4,
+            FarPlaneDistance = SphereRadius * 6, // caméra reculée : la sphère reste entière
         };
         Camera = _camera;
 
@@ -110,11 +116,14 @@ public sealed class Video360View : Viewport3D
                 VrFormat.SideBySide360 or VrFormat.SideBySide180 => new Rect(0, 0, 0.5, 1),
                 _ => new Rect(0, 0, 1, 1),
             };
+            _backOff = Math.Min(_backOff, MaxBackOff);
             SetView(_yaw, _pitch, _fov); // en 180°, le regard reste dans la moitié filmée
         }
     }
 
     private VrFormat _format;
+
+    private double MaxBackOff => Is180 ? MaxBackOff180 : MaxBackOff360;
 
     private bool Is180 => _format is VrFormat.SideBySide180 or VrFormat.Mono180;
 
@@ -137,11 +146,33 @@ public sealed class Video360View : Viewport3D
     }
 
     /// <summary>Regard de face, zoom par défaut.</summary>
-    public void ResetView() => SetView(0, 0, DefaultFov);
+    public void ResetView()
+    {
+        _backOff = 0;
+        SetView(0, 0, DefaultFov);
+    }
 
     private void Rotate(double deltaYaw, double deltaPitch) => SetView(_yaw + deltaYaw, _pitch + deltaPitch, _fov);
 
-    private void Zoom(double factor) => SetView(_yaw, _pitch, _fov * factor);
+    /// <summary>
+    /// Zoom (facteur &lt; 1 : zoomer, &gt; 1 : dézoomer). On élargit d'abord le champ de vision jusqu'à son maximum,
+    /// puis on recule la caméra pour dézoomer encore ; en zoomant, on revient d'abord au centre.
+    /// </summary>
+    private void Zoom(double factor)
+    {
+        if (factor <= 0) return;
+        if (factor > 1)
+        {
+            if (_fov < MaxFov - 0.01) _fov = Math.Min(MaxFov, _fov * factor);
+            else _backOff = Math.Min(MaxBackOff, _backOff + (factor - 1) * BackOffPerZoomStep);
+        }
+        else if (factor < 1)
+        {
+            if (_backOff > 0) _backOff = Math.Max(0, _backOff - (1 / factor - 1) * BackOffPerZoomStep);
+            else _fov = Math.Max(MinFov, _fov * factor);
+        }
+        UpdateCamera();
+    }
 
     private static double NormalizeYaw(double yaw)
     {
@@ -154,10 +185,12 @@ public sealed class Video360View : Viewport3D
     private void UpdateCamera()
     {
         double yaw = _yaw * Math.PI / 180, pitch = _pitch * Math.PI / 180;
-        _camera.LookDirection = new Vector3D(
+        var look = new Vector3D(
             Math.Sin(yaw) * Math.Cos(pitch),
             Math.Sin(pitch),
             -Math.Cos(yaw) * Math.Cos(pitch));
+        _camera.LookDirection = look;
+        _camera.Position = (Point3D)(-look * _backOff * SphereRadius); // dézoom au-delà du champ maximal : on recule
         _camera.FieldOfView = _fov;
     }
 
@@ -236,8 +269,8 @@ public sealed class Video360View : Viewport3D
         double k = DegreesPerPixel;
         var d = e.DeltaManipulation;
         double scale = (d.Scale.X + d.Scale.Y) / 2;
-        double fov = scale > 0.01 ? _fov / scale : _fov; // écarter les doigts = zoomer
-        SetView(_yaw - d.Translation.X * k, _pitch + d.Translation.Y * k, fov);
+        SetView(_yaw - d.Translation.X * k, _pitch + d.Translation.Y * k, _fov);
+        if (scale > 0.01 && Math.Abs(scale - 1) > 0.0001) Zoom(1 / scale); // écarter les doigts = zoomer
         e.Handled = true;
     }
 
