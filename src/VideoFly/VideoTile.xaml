@@ -91,6 +91,9 @@
                 <Grid x:Name="VideoHost" Background="Black" MouseLeftButtonDown="VideoHost_MouseLeftButtonDown">
                     <Image x:Name="VideoImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="Linear" />
 
+                    <!-- Vidéo 360° : l'image est projetée sur une sphère, on regarde autour en glissant -->
+                    <local:Video360View x:Name="Video360" Visibility="Collapsed" />
+
                     <!-- Fichier audio (ou playlist vide) : pochette, titre et artiste à la place de l'image -->
                     <Grid x:Name="AudioView" Visibility="Collapsed">
                         <Grid.Background>
@@ -141,6 +144,10 @@
                                FontWeight="SemiBold" VerticalAlignment="Top" Margin="14,10,106,0"
                                TextTrimming="CharacterEllipsis" IsHitTestVisible="False" />
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,5,6,0">
+                        <Button x:Name="View360Button" Style="{StaticResource TitleButton}" Width="38"
+                                FontFamily="{StaticResource UiFont}" FontSize="11" FontWeight="SemiBold"
+                                Content="360°" ToolTip="Vidéo 360° : désactivée" Click="View360Button_Click"
+                                Visibility="Collapsed" />
                         <Button x:Name="FullScreenButton" Style="{StaticResource TitleButton}"
                                 Content="&#xE740;" ToolTip="Plein écran (F11)" Click="FullScreenButton_Click" />
                         <Button x:Name="MaximizeButton" Style="{StaticResource TitleButton}"
